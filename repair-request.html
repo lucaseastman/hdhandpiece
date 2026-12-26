@@ -24,7 +24,7 @@
       _captcha: 'false'
     };
     var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 15000);
+    var timer = setTimeout(function () { controller.abort(); }, 30000);
     fetch('https://formsubmit.co/ajax/hello@hdhandpiece.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -32,10 +32,13 @@
       signal: controller.signal
     }).then(function (r) {
       clearTimeout(timer);
-      if (!r.ok) throw new Error('submit failed');
+      return r.json().catch(function () { return {}; }).then(function (res) {
+        var ok = r.ok || res.success === true || res.success === 'true';
+        if (!ok) throw new Error('submit failed');
       form.style.display = 'none';
       if (fail) fail.style.display = 'none';
       if (done) done.style.display = 'block';
+      });
     }).catch(function () {
       clearTimeout(timer);
       btn.value = original;
